@@ -1,8 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { Task } from '@shared/types'
 
-declare const window: Window & { api: Record<string, unknown> & { on: (c: string, fn: (...a: unknown[]) => void) => void; off: (c: string, fn: (...a: unknown[]) => void) => void; task: { list: () => Promise<{ data: Task[] }> } } }
-
 export default function TaskBar() {
   const [tasks, setTasks] = useState<Task[]>([])
 

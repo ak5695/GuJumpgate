@@ -1,18 +1,5 @@
 import { useState, useEffect } from 'react'
 
-declare const window: Window & {
-  api: {
-    auth: {
-      list:             () => Promise<{ data: Array<{ platform: string; isLoggedIn: boolean; lastLoginAt?: number }> }>
-      openLogin:        (p: string) => Promise<{ success: boolean }>
-      checkLogin:       (p: string) => Promise<{ success: boolean; data: boolean }>
-      logout:           (p: string) => Promise<{ success: boolean }>
-      saveMiaoshou:     (c: unknown) => Promise<{ success: boolean; error?: string }>
-      getMiaoshouConfig:() => Promise<{ data: { appKey: string; appSecret: string; baseUrl: string } | null }>
-    }
-  }
-}
-
 const PLATFORMS = [
   {
     key: 'jd',

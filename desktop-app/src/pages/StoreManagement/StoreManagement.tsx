@@ -1,25 +1,6 @@
 import { useState, useEffect } from 'react'
 import type { Store, AssignStrategy } from '@shared/types'
 
-declare const window: Window & {
-  api: {
-    store: {
-      list:   (s?: string) => Promise<{ data: Store[] }>
-      sync:   () => Promise<{ success: boolean; data?: { synced: number }; error?: string }>
-      update: (s: unknown) => Promise<{ success: boolean }>
-    }
-    assignment: {
-      preview: (p: unknown) => Promise<{ success: boolean; data?: unknown[] }>
-      assign:  (p: unknown) => Promise<{ success: boolean; data?: { count: number } }>
-      list:    () => Promise<{ data: unknown[] }>
-      publish: () => Promise<{ success: boolean; data?: { taskId: string } }>
-    }
-    product: {
-      list: (o: unknown) => Promise<{ data: Array<{ id: string; title: string; status: string }> }>
-    }
-  }
-}
-
 const STRATEGIES: { value: AssignStrategy; label: string; desc: string }[] = [
   { value: 'least_listed',  label: '今日最少', desc: '优先分配给今天铺货最少的店' },
   { value: 'round_robin',   label: '轮询均衡', desc: '按累计铺货量均衡分配' },

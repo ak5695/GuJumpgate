@@ -2,7 +2,6 @@ import type Database from 'better-sqlite3'
 import type { Store, Assignment, AssignStrategy } from '@shared/types'
 
 function rowToStore(row: Record<string, unknown>): Store {
-  const todayRow = (row as Record<string, unknown>)
   return {
     id:               row.id as string,
     miaoshouId:       row.miaoshou_id as string,
@@ -11,7 +10,7 @@ function rowToStore(row: Record<string, unknown>): Store {
     categoryTags:     JSON.parse((row.category_tags as string) || '[]'),
     dailyQuota:       row.daily_quota as number,
     listedCount:      row.listed_count as number,
-    todayListedCount: (todayRow.today_listed as number) ?? 0,
+    todayListedCount: (row.today_listed as number) ?? 0,   // 由 LEFT JOIN daily_quota_log 计算
     status:           row.status as Store['status'],
     createdAt:        row.created_at as number,
   }
@@ -21,9 +20,15 @@ export function createStoreRepo(db: Database.Database) {
   return {
     upsert(s: Omit<Store, 'todayListedCount'>): void {
       db.prepare(`
-        INSERT OR REPLACE INTO stores
+        INSERT INTO stores
           (id, miaoshou_id, shop_name, platform, category_tags, daily_quota, listed_count, status, created_at)
         VALUES (@id, @miaoshouId, @shopName, @platform, @categoryTags, @dailyQuota, @listedCount, @status, @createdAt)
+        ON CONFLICT(id) DO UPDATE SET
+          shop_name     = excluded.shop_name,
+          category_tags = excluded.category_tags,
+          daily_quota   = excluded.daily_quota,
+          status        = excluded.status
+          -- listed_count 和 miaoshou_id 不覆盖，保留现有值
       `).run({ ...s, categoryTags: JSON.stringify(s.categoryTags) })
     },
 

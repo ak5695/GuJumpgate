@@ -2,17 +2,6 @@ import { useState, useEffect } from 'react'
 import type { PricingTemplate, PricingTier, ReversalResult } from '@shared/types'
 import { nanoid } from 'nanoid'
 
-declare const window: Window & {
-  api: {
-    pricing: {
-      list:     () => Promise<{ data: PricingTemplate[] }>
-      save:     (t: unknown) => Promise<{ success: boolean; error?: string; data?: PricingTemplate }>
-      delete:   (id: string) => Promise<{ success: boolean }>
-      reversal: (p: unknown) => Promise<{ success: boolean; data?: ReversalResult; error?: string }>
-    }
-  }
-}
-
 const DEFAULT_TIER: PricingTier = {
   minSourcePrice: 0,
   maxSourcePrice: 999999999,

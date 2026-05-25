@@ -84,6 +84,12 @@ class BrowserPool {
     }
   }
 
+  // 获取某平台所有已打开的页面（供 im-messenger 等使用）
+  async getPages(platform: Platform) {
+    const ctx = this.contexts.get(platform)
+    return ctx ? ctx.pages() : []
+  }
+
   async closeAll(): Promise<void> {
     for (const [platform] of this.contexts) {
       await this.closeContext(platform)

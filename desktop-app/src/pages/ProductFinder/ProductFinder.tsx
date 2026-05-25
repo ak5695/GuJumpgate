@@ -1,21 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import type { Product, PricingTemplate } from '@shared/types'
 
-declare const window: Window & {
-  api: {
-    product: {
-      list:    (o: unknown) => Promise<{ data: Product[] }>
-      scrape:  (p: unknown) => Promise<{ success: boolean; error?: string; data?: { taskId: string } }>
-    }
-    supplier: {
-      batchImageSearch: (ids: string[]) => Promise<{ success: boolean; data?: { queued: number } }>
-    }
-    pricing: {
-      list: () => Promise<{ data: PricingTemplate[] }>
-    }
-  }
-}
-
 const JD_CATEGORIES = [
   { label: '手机',     id: '9987,653,655' },
   { label: '电脑',     id: '670,671,672'  },

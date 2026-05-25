@@ -58,6 +58,13 @@ export function createSupplierRepo(db: Database.Database) {
       return (rows as Record<string, unknown>[]).map(rowToSupplier)
     },
 
+    findAll(opts: { limit?: number; offset?: number } = {}): Supplier[] {
+      const rows = db.prepare(`
+        SELECT * FROM suppliers ORDER BY created_at DESC LIMIT ? OFFSET ?
+      `).all(opts.limit ?? 100, opts.offset ?? 0)
+      return (rows as Record<string, unknown>[]).map(rowToSupplier)
+    },
+
     findQualified(opts: { limit?: number; offset?: number } = {}): Supplier[] {
       const rows = db.prepare(`
         SELECT s.*, p.title as product_title

@@ -1,16 +1,6 @@
 import { useState, useEffect } from 'react'
 import type { Supplier } from '@shared/types'
 
-declare const window: Window & {
-  api: {
-    supplier: {
-      list:            (o: unknown) => Promise<{ data: Supplier[] }>
-      sendMessage:     (id: string, tpl?: string) => Promise<{ success: boolean; error?: string }>
-      updateJdExpress: (id: string, v: number, n?: string) => Promise<{ success: boolean }>
-    }
-  }
-}
-
 const CONTACT_STATUS_LABELS: Record<string, string> = {
   pending:   '未联系',
   contacted: '已联系',
@@ -29,9 +19,13 @@ export default function SupplierList() {
 
   async function load() {
     setLoading(true)
-    const opts = filter === 'qualified' ? { qualified: true } : filter === 'pending' ? { qualified: true } : {}
+    // pending 过滤：合格供应商中未联系的（在 UI 层过滤，避免增加额外接口）
+    const opts: { qualified?: boolean } = filter === 'qualified' ? { qualified: true } : filter === 'all' ? {} : { qualified: true }
     const res = await window.api.supplier.list(opts)
-    setSuppliers(res.data ?? [])
+    let data = res.data ?? []
+    // pending 标签：在已加载数据中再过滤 contactStatus === 'pending'
+    if (filter === 'pending') data = data.filter(s => s.contactStatus === 'pending')
+    setSuppliers(data)
     setLoading(false)
   }
 

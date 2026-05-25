@@ -9,6 +9,7 @@ import { registerStoreIpc }   from './ipc/store.ipc'
 import { registerPricingIpc } from './ipc/pricing.ipc'
 import { registerTaskIpc }    from './ipc/task.ipc'
 import { browserPool }        from './automation/browser-pool'
+import { getMiaoshouClient }  from './integrations/miaoshou/client'
 
 let mainWindow: BrowserWindow | null = null
 
@@ -48,7 +49,13 @@ function createWindow(): void {
 
 app.whenReady().then(() => {
   // 初始化数据库
-  getDb()
+  const db = getDb()
+
+  // 恢复已保存的妙手配置
+  const cfgRow = db.prepare("SELECT value FROM app_config WHERE key = 'miaoshou_config'").get() as { value: string } | undefined
+  if (cfgRow) {
+    try { getMiaoshouClient(JSON.parse(cfgRow.value)) } catch { /* 配置无效，忽略 */ }
+  }
 
   // 注册所有 IPC
   registerAuthIpc()

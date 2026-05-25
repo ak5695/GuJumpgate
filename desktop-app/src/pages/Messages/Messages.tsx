@@ -1,14 +1,5 @@
 import { useState, useEffect } from 'react'
 
-declare const window: Window & {
-  api: {
-    msgTemplate: {
-      list: () => Promise<{ data: Array<{ id: string; name: string; content: string; isDefault: boolean }> }>
-      save: (t: unknown) => Promise<{ success: boolean }>
-    }
-  }
-}
-
 export default function Messages() {
   const [templates, setTemplates] = useState<Array<{ id: string; name: string; content: string; isDefault: boolean }>>([])
   const [editContent, setEditContent] = useState('')

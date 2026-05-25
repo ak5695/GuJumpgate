@@ -1,8 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { DashboardStats } from '@shared/types'
 
-declare const window: Window & { api: { dashboard: { stats: () => Promise<{ data: DashboardStats }> } } }
-
 const STAT_CARDS = [
   { key: 'todayScraped',       label: '今日找品',     color: 'blue',   icon: '🔍' },
   { key: 'totalProducts',      label: '商品总数',     color: 'indigo', icon: '📦' },

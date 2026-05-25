@@ -80,15 +80,17 @@ export async function searchByImage(
 
     const suppliers = rawItems
       .filter(item => item.price > 0 && item.title)
-      .map(item => ({
-        id:              nanoid(),
-        shopName:        item.shopName,
-        shopUrl:         item.shopUrl,
-        itemUrl:         item.itemUrl,
-        price:           item.price,
-        moq:             item.moq,
-        canJdExpress:    0 as const,
-        supplierImage:   item.img,
+      .map((item, idx) => ({
+        id:               nanoid(),
+        shopName:         item.shopName,
+        shopUrl:          item.shopUrl,
+        itemUrl:          item.itemUrl,
+        price:            item.price,
+        moq:              item.moq,
+        canJdExpress:     0 as const,
+        supplierImage:    item.img,
+        // 图搜结果越靠前相似度越高（1688按相关性排序）
+        imageMatchScore:  Math.max(0, 1 - idx * 0.03),
       }))
 
     return {

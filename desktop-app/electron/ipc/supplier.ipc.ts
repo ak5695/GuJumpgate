@@ -25,9 +25,11 @@ export function registerSupplierIpc(): void {
     try {
       const data = opts.productId
         ? suppliers.findByProduct(opts.productId)
-        : opts.qualified
+        : opts.qualified === true
           ? suppliers.findQualified({ limit: opts.limit, offset: opts.offset })
-          : suppliers.findQualified({ limit: opts.limit, offset: opts.offset })
+          : opts.qualified === false
+            ? suppliers.findAll({ limit: opts.limit, offset: opts.offset })
+            : suppliers.findAll({ limit: opts.limit, offset: opts.offset })
       return { success: true, data }
     } catch (err) {
       return { success: false, error: String(err) }

@@ -39,12 +39,23 @@ export async function sendMessage(opts: SendMessageOptions): Promise<{ success: 
       return { success: false, error: '找不到联系商家按钮' }
     }
 
+    // 监听新页面（旺旺弹窗/新标签页）
+    const newPagePromise = browserPool.getContext('1688').then(ctx =>
+      new Promise<import('playwright').Page | null>(resolve => {
+        const timer = setTimeout(() => resolve(null), 8000)
+        ctx.once('page', (p) => { clearTimeout(timer); resolve(p) })
+      })
+    )
+
     await contactBtn.click()
     await randomDelay(2000, 4000)
 
-    // 等待旺旺窗口或新标签页
-    const pages = browserPool['contexts'].get('1688')?.pages() ?? []
-    const imPage = pages[pages.length - 1]
+    // 先等新页面，超时则从已有页面里取最后一个
+    let imPage = await newPagePromise
+    if (!imPage) {
+      const pages = await browserPool.getPages('1688')
+      imPage = pages[pages.length - 1] ?? null
+    }
 
     if (!imPage) {
       return { success: false, error: '旺旺窗口未打开' }

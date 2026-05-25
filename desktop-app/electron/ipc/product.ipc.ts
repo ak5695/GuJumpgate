@@ -39,11 +39,21 @@ export function registerProductIpc(): void {
         onProgress: (cur, total) => taskQueue.updateProgress(t.id, cur, total),
       })
 
+      if (allTemplates.length === 0) {
+        throw new Error('找不到加价模板，请先在「加价模板」页面检查默认模板')
+      }
+
       // 计算产品类型和反算成本
       const enriched = results.map(p => {
-        const template = params.templateId
-          ? templates.findById(params.templateId) ?? pricingEngine.selectTemplate(p.monthlySales, allTemplates)
-          : pricingEngine.selectTemplate(p.monthlySales, allTemplates)
+        let template
+        try {
+          template = params.templateId
+            ? (templates.findById(params.templateId) ?? pricingEngine.selectTemplate(p.monthlySales, allTemplates))
+            : pricingEngine.selectTemplate(p.monthlySales, allTemplates)
+        } catch {
+          // selectTemplate 找不到默认模板时降级到第一个
+          template = allTemplates[0]
+        }
 
         const productType = p.monthlySales >= template.hotThreshold ? 'hot' : 'normal'
 
@@ -58,7 +68,8 @@ export function registerProductIpc(): void {
             myTargetPrice:  reversal.myTargetPrice,
           } as Product
         } catch {
-          return { ...p, id: nanoid(), productType } as Product
+          // 反算失败（如竞品价为0）时仍保存商品，但不带成本信息
+          return { ...p, id: nanoid(), productType, templateId: template.id } as Product
         }
       })
 
