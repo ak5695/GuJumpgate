@@ -2,7 +2,7 @@
   "name": "jingmai-tool",
   "version": "1.0.0",
   "description": "京麦选品 & 1688找货 & 妙手铺货一体化工具",
-  "main": "out/main/index.js",
+  "main": "out/main/main.js",
   "private": true,
   "scripts": {
     "dev": "electron-vite dev",

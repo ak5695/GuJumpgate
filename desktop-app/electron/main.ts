@@ -22,7 +22,7 @@ function createWindow(): void {
     titleBarStyle:   'hiddenInset',   // Mac 原生标题栏
     show:            false,
     webPreferences: {
-      preload:            join(__dirname, '../preload/index.js'),
+      preload:            join(__dirname, '../preload/preload.js'),
       sandbox:            false,
       contextIsolation:   true,
       nodeIntegration:    false,
