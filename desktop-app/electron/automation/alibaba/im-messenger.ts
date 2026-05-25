@@ -39,13 +39,12 @@ export async function sendMessage(opts: SendMessageOptions): Promise<{ success: 
       return { success: false, error: '找不到联系商家按钮' }
     }
 
-    // 监听新页面（旺旺弹窗/新标签页）
-    const newPagePromise = browserPool.getContext('1688').then(ctx =>
-      new Promise<import('playwright').Page | null>(resolve => {
-        const timer = setTimeout(() => resolve(null), 8000)
-        ctx.once('page', (p) => { clearTimeout(timer); resolve(p) })
-      })
-    )
+    // 监听新页面（旺旺弹窗/新标签页）— 必须先拿到 ctx 再注册监听，否则有竞态
+    const ctx = await browserPool.getContext('1688')
+    const newPagePromise = new Promise<import('playwright').Page | null>(resolve => {
+      const timer = setTimeout(() => resolve(null), 8000)
+      ctx.once('page', (p) => { clearTimeout(timer); resolve(p) })
+    })
 
     await contactBtn.click()
     await randomDelay(2000, 4000)

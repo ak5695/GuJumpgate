@@ -35,7 +35,7 @@ interface Api {
     update: (store: Store) => Promise<IpcResponse>
   }
   assignment: {
-    preview: (params: AssignParams) => Promise<IpcResponse<Array<{ productTitle: string; storeName: string; storeId: string; supplierPrice: number; ourPrice: number }>>>
+    preview: (params: AssignParams) => Promise<IpcResponse<Array<{ productId: string; productTitle: string; storeName: string; storeId: string; supplierName: string; supplierPrice: number; ourPrice: number; maxCost: number }>>>
     assign:  (params: AssignParams) => Promise<IpcResponse<{ count: number }>>
     list:    (status?: string) => Promise<IpcResponse<Assignment[]>>
     publish: () => Promise<IpcResponse<{ taskId: string }>>
